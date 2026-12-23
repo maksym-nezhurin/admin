@@ -20,7 +20,6 @@ export const ROUTES = {
   SERVICE_HISTORY_MODERATION: 'service-history-moderation',
   SYSTEM: 'system',
   AUDIT: 'audit',
-  ROLE_EXAMPLES: 'role-examples',
   // PREVIEW_COMPONENTS: 'preview-components',
   MAIN: '', // index route under dashboard
 
@@ -40,7 +39,6 @@ export const PAGES = {
   Register: loadable(() => import('../pages/Register')),
   // Scrapper: loadable(() => import('../pages/Scrapper')),
   Dashboard: loadable(() => import('../pages/Dashboard')),
-  Main: loadable(() => import('../pages/Main')),
   Profile: loadable(() => import('../pages/Profile')),
   Settings: loadable(() => import('../pages/Settings')),
   Announcements: loadable(() => import('../pages/Announcements')),
@@ -53,5 +51,4 @@ export const PAGES = {
   ServiceHistoryModeration: loadable(() => import('../pages/ServiceHistoryModeration')),
   System: loadable(() => import('../pages/System')),
   Audit: loadable(() => import('../pages/Audit')),
-  RoleExamples: loadable(() => import('../pages/RoleExamplesPage')),
 }

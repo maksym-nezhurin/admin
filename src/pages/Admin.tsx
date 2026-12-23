@@ -17,7 +17,8 @@ import {
 import { IconRefresh } from '@tabler/icons-react';
 import { b2bAdminService } from '../services/b2bAdmin';
 import type { AdminCompanyRow, AdminOverview, AdminUserRow } from '../types/b2bAdmin';
-import { RoleGuard } from '../components/RoleGuard';
+import { Can } from '../components/Can';
+import { usePermissions } from '../hooks/usePermissions';
 import { useTypedTranslation, type TranslationKey } from '../i18n';
 import { formatLocalizedDate } from '../utils/timeUtils';
 
@@ -62,6 +63,7 @@ function StatCard({ label, value, hint }: { label: string; value: number | strin
 
 const AdminPage = () => {
   const { t, i18n } = useTypedTranslation();
+  const { can } = usePermissions();
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [companies, setCompanies] = useState<AdminCompanyRow[]>([]);
@@ -158,8 +160,8 @@ const AdminPage = () => {
   };
 
   return (
-    <RoleGuard
-      roles={['ADMIN', 'SUPER_ADMIN']}
+    <Can
+      permission="admin.org.read"
       fallback={<Alert color="red">{t('admin.page.noAccess' as TranslationKey)}</Alert>}
     >
       <Stack>
@@ -278,7 +280,7 @@ const AdminPage = () => {
                           size="xs"
                           data={VERIFICATION_OPTIONS}
                           value={u.personVerificationStatus}
-                          disabled={busyKey === `v-${u.id}`}
+                          disabled={busyKey === `v-${u.id}` || !can('admin.user.verify', u.countryCode)}
                           onChange={(v) => void onVerification(u.id, v)}
                         />
                       </td>
@@ -298,7 +300,7 @@ const AdminPage = () => {
                                     w={140}
                                     data={COMPANY_STATUS_OPTIONS}
                                     value={c.status}
-                                    disabled={busyKey === `c-${c.id}`}
+                                    disabled={busyKey === `c-${c.id}` || !can('admin.org.verify', c.countryCode)}
                                     onChange={(v) => void onCompanyStatus(c.id, v)}
                                   />
                                 </Group>
@@ -308,7 +310,10 @@ const AdminPage = () => {
                                     mt={4}
                                     data={LISTING_STATUS_OPTIONS}
                                     value={c.partnerListing.status}
-                                    disabled={busyKey === `l-${c.partnerListing.id}`}
+                                    disabled={
+                                      busyKey === `l-${c.partnerListing.id}` ||
+                                      !can('admin.listing.moderate', c.countryCode)
+                                    }
                                     onChange={(v) =>
                                       void onListingStatus(c.partnerListing!.id, v)
                                     }
@@ -370,7 +375,7 @@ const AdminPage = () => {
                           size="xs"
                           data={COMPANY_STATUS_OPTIONS}
                           value={c.status}
-                          disabled={busyKey === `c-${c.id}`}
+                          disabled={busyKey === `c-${c.id}` || !can('admin.org.verify', c.countryCode)}
                           onChange={(v) => void onCompanyStatus(c.id, v)}
                         />
                       </td>
@@ -394,7 +399,10 @@ const AdminPage = () => {
                             size="xs"
                             data={LISTING_STATUS_OPTIONS}
                             value={c.partnerListing.status}
-                            disabled={busyKey === `l-${c.partnerListing.id}`}
+                            disabled={
+                                      busyKey === `l-${c.partnerListing.id}` ||
+                                      !can('admin.listing.moderate', c.countryCode)
+                                    }
                             onChange={(v) => void onListingStatus(c.partnerListing!.id, v)}
                           />
                         ) : null}
@@ -407,7 +415,7 @@ const AdminPage = () => {
           </Tabs.Panel>
         </Tabs>
       </Stack>
-    </RoleGuard>
+    </Can>
   );
 };
 

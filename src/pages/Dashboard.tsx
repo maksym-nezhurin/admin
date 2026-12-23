@@ -19,7 +19,7 @@ import {
   IconRefresh,
   IconUsers,
 } from '@tabler/icons-react';
-import { RoleGuard } from '../components/RoleGuard';
+import { Can } from '../components/Can';
 import { b2bAdminService } from '../services/b2bAdmin';
 import type { AdminOverview } from '../types/b2bAdmin';
 import { ROUTES } from '../routes/constants';
@@ -318,9 +318,9 @@ const DashboardNoAccess: React.FC = () => {
 
 const DashboardPage: React.FC = () => {
   return (
-    <RoleGuard roles={['ADMIN', 'SUPER_ADMIN']} fallback={<DashboardNoAccess />}>
+    <Can permission="admin.user.read" fallback={<DashboardNoAccess />}>
       <AdminDashboardStats />
-    </RoleGuard>
+    </Can>
   );
 };
 

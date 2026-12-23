@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { NavLink, Group, Text, Badge, Progress, Tooltip, useMantineTheme } from '@mantine/core';
+import { NavLink, Group, Text, Badge, Tooltip, useMantineTheme } from '@mantine/core';
 import { useTypedTranslation, type TranslationKey } from '../i18n';
 import { useAuth } from '../contexts/AuthContext';
+import { usePermissions } from '../hooks/usePermissions';
+import { PAGE_ACCESS, type PageAccess } from '../permissions/permissions';
 import { 
   IconChevronRight, 
   IconHome,
@@ -10,8 +12,6 @@ import {
   IconTools,
   IconShield,
   IconServer,
-  IconLock,
-  IconStar,
   IconActivity,
   IconUser,
   IconSettings,
@@ -33,7 +33,7 @@ interface MenuItem {
   label: TranslationKey;
   path?: string;
   icon?: React.ReactNode;
-  requiredLevel?: number;
+  access?: PageAccess;
   badge?: string;
   description?: TranslationKey;
   isNew?: boolean;
@@ -45,7 +45,6 @@ interface MenuItem {
 interface MenuSection {
   label: TranslationKey;
   icon?: React.ReactNode;
-  requiredLevel?: number;
   badge?: string;
   defaultOpen?: boolean;
   description?: TranslationKey;
@@ -58,7 +57,6 @@ const MENU_SECTIONS: MenuSection[] = [
   {
     label: 'menu.sections.main.label',
     icon: <IconHome size={16} />,
-    requiredLevel: 0,
     defaultOpen: true,
     description: 'menu.sections.main.description',
     color: '#339af0',
@@ -66,21 +64,21 @@ const MENU_SECTIONS: MenuSection[] = [
       { 
         label: 'menu.sections.main.items.dashboard.label', 
         path: '', 
-        requiredLevel: 0,
+        access: PAGE_ACCESS.dashboard,
         description: 'menu.sections.main.items.dashboard.tooltip',
         icon: <IconActivity size={14} />
       },
       { 
         label: 'menu.sections.main.items.profile.label', 
         path: 'profile', 
-        requiredLevel: 0,
+        access: PAGE_ACCESS.profile,
         description: 'menu.sections.main.items.profile.tooltip',
         icon: <IconUser size={14} />
       },
       { 
         label: 'menu.sections.main.items.settings.label', 
         path: 'settings', 
-        requiredLevel: 0,
+        access: PAGE_ACCESS.settings,
         description: 'menu.sections.main.items.settings.tooltip',
         icon: <IconSettings size={14} />
       },
@@ -89,14 +87,13 @@ const MENU_SECTIONS: MenuSection[] = [
   {
     label: 'menu.sections.content.label',
     icon: <IconFileText size={16} />,
-    requiredLevel: 0,
     description: 'menu.sections.content.description',
     color: '#51cf66',
     items: [
       { 
         label: 'menu.sections.content.items.announcements.label', 
         path: 'announcements', 
-        requiredLevel: 0,
+        access: PAGE_ACCESS.announcements,
         description: 'menu.sections.content.items.announcements.tooltip',
         icon: <IconBell size={14} />,
         disabled: true,
@@ -107,7 +104,6 @@ const MENU_SECTIONS: MenuSection[] = [
   {
     label: 'menu.sections.tools.label',
     icon: <IconTools size={16} />,
-    requiredLevel: 60,
     badge: 'PRO',
     description: 'menu.sections.tools.description',
     color: '#ff6b6b',
@@ -115,7 +111,7 @@ const MENU_SECTIONS: MenuSection[] = [
       { 
         label: 'menu.sections.tools.items.scrapper.label', 
         path: 'scrapper', 
-        requiredLevel: 60,
+        access: PAGE_ACCESS.scrapper,
         description: 'menu.sections.tools.items.scrapper.tooltip',
         isPopular: true
       },
@@ -124,7 +120,6 @@ const MENU_SECTIONS: MenuSection[] = [
   {
     label: 'menu.sections.admin.label',
     icon: <IconShield size={16} />,
-    requiredLevel: 80,
     badge: 'ADMIN',
     description: 'menu.sections.admin.description',
     color: '#845ef7',
@@ -132,7 +127,7 @@ const MENU_SECTIONS: MenuSection[] = [
       { 
         label: 'menu.sections.admin.items.users.label', 
         path: 'users', 
-        requiredLevel: 80,
+        access: PAGE_ACCESS.users,
         description: 'menu.sections.admin.items.users.tooltip',
         icon: <IconUsers size={14} />,
         isPopular: true
@@ -140,7 +135,7 @@ const MENU_SECTIONS: MenuSection[] = [
       { 
         label: 'menu.sections.admin.items.admin.label', 
         path: 'admin',
-        requiredLevel: 80,
+        access: PAGE_ACCESS.admin,
         description: 'menu.sections.admin.items.admin.tooltip',
         icon: <IconClipboard size={14} />,
         isNew: true
@@ -148,31 +143,23 @@ const MENU_SECTIONS: MenuSection[] = [
       { 
         label: 'menu.sections.admin.items.audit.label', 
         path: 'audit', 
-        requiredLevel: 80,
+        access: PAGE_ACCESS.audit,
         description: 'menu.sections.admin.items.audit.tooltip',
         icon: <IconChartBar size={14} />
       },
       { 
         label: 'menu.sections.admin.items.history_moderation.label', 
         path: 'service-history-moderation', 
-        requiredLevel: 80,
+        access: PAGE_ACCESS.serviceHistoryModeration,
         description: 'menu.sections.admin.items.history_moderation.tooltip',
         icon: <IconHistory size={14} />,
         isNew: true
-      },
-      { 
-        label: 'menu.sections.admin.items.role_examples.label', 
-        path: 'role-examples', 
-        requiredLevel: 80,
-        description: 'menu.sections.admin.items.role_examples.tooltip',
-        icon: <IconStar size={14} />
       },
     ]
   },
   {
     label: 'menu.sections.system.label',
     icon: <IconServer size={16} />,
-    requiredLevel: 100,
     badge: 'SUPER',
     description: 'menu.sections.system.description',
     color: '#ff922b',
@@ -180,20 +167,20 @@ const MENU_SECTIONS: MenuSection[] = [
       { 
         label: 'menu.sections.system.items.system_settings.label', 
         path: 'system', 
-        requiredLevel: 100,
+        access: PAGE_ACCESS.system,
         description: 'menu.sections.system.items.system_settings.tooltip'
       },
       { 
         label: 'menu.sections.system.items.logs.label', 
         path: 'system/logs', 
-        requiredLevel: 100,
+        access: PAGE_ACCESS.system,
         disabled: true,
         description: 'menu.sections.system.items.logs.tooltip'
       },
       { 
         label: 'menu.sections.system.items.monitoring.label', 
         path: 'system/monitoring', 
-        requiredLevel: 100,
+        access: PAGE_ACCESS.system,
         disabled: true,
         description: 'menu.sections.system.items.monitoring.tooltip',
         isNew: true
@@ -278,7 +265,7 @@ const AdvancedMenuSectionComponent: React.FC<{
   section: MenuSection;
   isActive: (path: string) => boolean;
 }> = ({ section, isActive }) => {
-  const { roleLevel } = useAuth();
+  const permissions = usePermissions();
   const { t } = useTypedTranslation();
   const theme = useMantineTheme();
   const [opened, setOpened] = useState(section.defaultOpen || false);
@@ -305,20 +292,15 @@ const AdvancedMenuSectionComponent: React.FC<{
     }
   }, [hasActiveItem, opened]);
 
-  // Фільтрувати пункти за рівнем доступу
-  const availableItems = section.items.filter(item => 
-    !item.requiredLevel || (roleLevel?.level ?? 0) >= item.requiredLevel
+  // Only the items the admin's permissions allow (PAGE_ACCESS); a section with none is hidden.
+  const availableItems = section.items.filter(
+    (item) => !item.access || permissions.allows(item.access),
   );
-
-  // Перевірити, чи розділ доступний
-  const isSectionAccessible = !section.requiredLevel || (roleLevel?.level ?? 0) >= section.requiredLevel;
 
   // Hooks must be called before any conditional returns
   const isMobile = useMediaQuery('(max-width: 768px)');
-  const canAccess = (roleLevel?.level ?? 0) >= (section.requiredLevel || 0);
-  const accessPercentage = Math.min(((roleLevel?.level ?? 0) / (section.requiredLevel || 1)) * 100, 100);
 
-  if (!isSectionAccessible || availableItems.length === 0) return null;
+  if (permissions.loading || availableItems.length === 0) return null;
 
   return (
     <div style={{ marginBottom: 4 }}>
@@ -366,13 +348,6 @@ const AdvancedMenuSectionComponent: React.FC<{
         </Group>
         
         <Group>
-          {/* Індикатор доступу */}
-          {!canAccess && (
-            <Tooltip label={t('errors.insufficient_role_level_warning')}>
-              <IconLock size={14} color="#ff6b6b" />
-            </Tooltip>
-          )}
-          
           {/* Іконка розкриття справа */}
           <div style={{ 
             transition: 'transform 0.2s ease',
@@ -382,21 +357,6 @@ const AdvancedMenuSectionComponent: React.FC<{
           </div>
         </Group>
       </div>
-
-      {/* Прогрес-бар доступу (якщо розділ недоступний) */}
-      {!canAccess && (
-        <div style={{ padding: '0 16px 8px' }}>
-          <Progress
-            value={accessPercentage} 
-            size="xs" 
-            color="#ff6b6b"
-            style={{ marginTop: 4 }}
-          />
-          <Text size="xs" c={mutedColor} mt={2}>
-            {t('common.required_level')}: {section.requiredLevel} ({t('common.your_level')}: {roleLevel?.level})
-          </Text>
-        </div>
-      )}
 
       {/* Підпункти з анімацією */}
       <div 
@@ -427,6 +387,7 @@ export const AdvancedCollapsibleNav: React.FC = () => {
   const location = useLocation();
   const { t } = useTypedTranslation();
   const { roleLevel } = useAuth();
+  const { markets } = usePermissions();
   const theme = useMantineTheme();
 
   const isActive = (path: string) => {
@@ -468,16 +429,13 @@ export const AdvancedCollapsibleNav: React.FC = () => {
                 {roleLevel.name}
               </Text>
               <Text size="xs" c={mutedColor}>
-                Level {roleLevel.level}
+                {t('menu.markets', { defaultValue: 'Markets' })}:{' '}
+                {markets === 'all'
+                  ? t('menu.all_markets', { defaultValue: 'all' })
+                  : markets.length > 0
+                    ? markets.join(', ')
+                    : '—'}
               </Text>
-            </div>
-            <div>
-              <Progress 
-                value={(roleLevel.level / 100) * 100} 
-                size="sm" 
-                color={isDark ? theme.colors.blue[6] : '#339af0'}
-                style={{ width: 60 }}
-              />
             </div>
           </Group>
         </div>

@@ -4,12 +4,14 @@ import { useTypedTranslation, type TranslationKey } from '../i18n';
 import { useRoles } from '../hooks/useRoles';
 import { authService } from '../services/auth';
 import { IconTrash, IconUserOff, IconSettings } from '@tabler/icons-react';
-import { RoleGuard } from '../components/RoleGuard';
+import { Can } from '../components/Can';
+import { usePermissions } from '../hooks/usePermissions';
 
 const UsersPage = () => {
     const { t } = useTypedTranslation();
     const [availableRoles, setAvailableRoles] = useState<any[]>([]);
     const { getAvailableRoles, assignRole, removeRole } = useRoles();
+    const { can } = usePermissions();
     const [users, setUsers] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -110,7 +112,7 @@ const UsersPage = () => {
                 </Alert>
             )}
 
-            <RoleGuard roles={['ADMIN', 'SUPER_ADMIN']} fallback={<Alert color="red">{t('common.error')}</Alert>}>
+            <Can permission="admin.user.read" fallback={<Alert color="red">{t('common.error')}</Alert>}>
                 {!loading && !error && users.length === 0 && (
                     <Alert color="gray" variant="light">
                         {t('users.empty' as TranslationKey)}
@@ -131,7 +133,7 @@ const UsersPage = () => {
                                                 variant="light"
                                                 size="sm"
                                                 rightSection={
-                                                    <ActionIcon
+                                                    can('admin.user.role.assign', user.countryCode) && <ActionIcon
                                                         variant="subtle"
                                                         size="xs"
                                                         color="red"
@@ -149,16 +151,18 @@ const UsersPage = () => {
 
                                 {/* Кнопки дій */}
                                 <Group>
-                                    <ActionIcon
-                                        variant="light"
-                                        color="blue"
-                                        onClick={() => openRoleModal(user)}
-                                        title={t('users.manage_roles')}
-                                    >
-                                        <IconSettings size={16} />
-                                    </ActionIcon>
+                                    <Can permission="admin.user.role.assign" countryCode={user.countryCode}>
+                                        <ActionIcon
+                                            variant="light"
+                                            color="blue"
+                                            onClick={() => openRoleModal(user)}
+                                            title={t('users.manage_roles')}
+                                        >
+                                            <IconSettings size={16} />
+                                        </ActionIcon>
+                                    </Can>
 
-                                    <RoleGuard roles={['SUPER_ADMIN']}>
+                                    <Can permission="admin.user.suspend" countryCode={user.countryCode}>
                                         <ActionIcon
                                             variant="light"
                                             color="red"
@@ -167,13 +171,13 @@ const UsersPage = () => {
                                         >
                                             <IconTrash size={16} />
                                         </ActionIcon>
-                                    </RoleGuard>
+                                    </Can>
                                 </Group>
                             </Group>
                         </Paper>
                     ))}
                 </Stack>
-            </RoleGuard>
+            </Can>
 
             {/* Модальне вікно управління ролями */}
             <Modal
@@ -190,7 +194,7 @@ const UsersPage = () => {
                         placeholder={t('users.choose_roles')}
                         data={availableRoles.map((role: any) => ({ 
                             value: role.value, 
-                            label: `${role.label} (Level ${role.level})` 
+                            label: role.label 
                         }))}
                         value={selectedRoles}
                         onChange={(values) => setSelectedRoles(values)}

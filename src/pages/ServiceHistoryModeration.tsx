@@ -22,7 +22,7 @@ import {
   type HistoryChangeStatus,
   type HistoryTargetType,
 } from '../types/historyModeration';
-import { RoleGuard } from '../components/RoleGuard';
+import { Can } from '../components/Can';
 import { ChangeRequestDrawer } from '../components/HistoryModeration/ChangeRequestDrawer';
 import {
   formatVehicle,
@@ -76,7 +76,7 @@ const ServiceHistoryModerationPage = () => {
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   return (
-    <RoleGuard roles={['ADMIN', 'SUPER_ADMIN']} fallback={<Alert color="red">{tk('noAccess')}</Alert>}>
+    <Can permission="admin.history.moderate" fallback={<Alert color="red">{tk('noAccess')}</Alert>}>
       <Stack>
         <Group position="apart" align="flex-start">
           <div>
@@ -222,7 +222,7 @@ const ServiceHistoryModerationPage = () => {
         onClose={() => setOpenId(null)}
         onDecided={() => void load()}
       />
-    </RoleGuard>
+    </Can>
   );
 };
 

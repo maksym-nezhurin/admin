@@ -23,6 +23,7 @@ import {
   IconClock,
 } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
+import { usePermissions } from '../../hooks/usePermissions';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/auth';
 import type { ISession } from '../../types/auth';
@@ -42,7 +43,8 @@ export const SessionManager: React.FC<SessionManagerProps> = ({
   onRefresh,
   compact = false
 }) => {  
-  const { userInfo, roleLevel } = useAuth();
+  const { userInfo } = useAuth();
+  const { can } = usePermissions();
   // The profile from /auth/me has `id`; there is no `sub` on it (that is a JWT claim),
   // so the revoke calls used to send an empty user id: DELETE /auth/sessions//all → 404.
   const userId = userInfo?.id ?? '';
@@ -57,7 +59,7 @@ export const SessionManager: React.FC<SessionManagerProps> = ({
   const [revokeAllModalOpen, setRevokeAllModalOpen] = useState(false);
 
   // Check if user has admin privileges for delete operations
-  const canDeleteTokens = (roleLevel?.level ?? 0) >= 80; // ADMIN+
+  const canDeleteTokens = can('admin.user.suspend');
 
   // Мутація для відкликання сесії
   const revokeSessionMutation = useMutation({
