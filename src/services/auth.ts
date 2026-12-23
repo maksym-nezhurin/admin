@@ -2,6 +2,7 @@ import apiClient from '../api/apiClient';
 import type { ISession, IUser } from '../types/auth';
 import type { AuthResponse, LoginCredentials, RegisterResponse, IRegisterForm } from '../types/auth'; 
 import { ROUTES } from './constant';
+import { summaryFrom, type PermissionSummary } from '../permissions/permissions';
 
 /**
  * Отримати API токен
@@ -153,6 +154,12 @@ export const authService = {
   /**
    * Get user permissions
    */
+  /** The signed-in user's permission codes and their markets (ADR-002). */
+  async getMyPermissions(): Promise<PermissionSummary> {
+    const response = await apiClient.get(`${ROUTES.AUTH}/me/permissions`);
+    return summaryFrom(response.data);
+  },
+
   async getUserPermissions(userId: string, countryCode?: string): Promise<any> {
     const params = countryCode ? { countryCode } : {};
     const response = await apiClient.get(`${ROUTES.AUTH}/users/${userId}/permissions`, { params });

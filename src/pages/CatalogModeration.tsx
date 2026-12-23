@@ -15,7 +15,7 @@ import {
 import { IconSearch } from '@tabler/icons-react';
 import { catalogAdminService } from '../services/catalogAdmin';
 import type { CatalogAdminGeneration, CatalogReviewStatus } from '../types/catalogAdmin';
-import { RoleGuard } from '../components/RoleGuard';
+import { Can } from '../components/Can';
 
 const REVIEW_STATUS_OPTIONS: { value: CatalogReviewStatus; label: string }[] = [
   { value: 'approved', label: 'approved' },
@@ -113,7 +113,7 @@ const CatalogModerationPage = () => {
   };
 
   return (
-    <RoleGuard roles={['ADMIN', 'SUPER_ADMIN']} fallback={<Alert color="red">Brak dostępu</Alert>}>
+    <Can permission="admin.catalog.moderate" fallback={<Alert color="red">Brak dostępu</Alert>}>
       <Stack>
         <div>
           <Title order={2}>Katalog — moderacja</Title>
@@ -256,7 +256,7 @@ const CatalogModerationPage = () => {
           </Paper>
         ) : null}
       </Stack>
-    </RoleGuard>
+    </Can>
   );
 };
 

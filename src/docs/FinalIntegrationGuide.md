@@ -1,3 +1,5 @@
+> **Outdated.** This guide describes the old role-level model. Access in the admin app now comes from permission codes (`GET /v1/auth/me/permissions`, ADR-002): see `src/permissions/permissions.ts`, `usePermissions()` and `<Can>`.
+
 # 🎯 Фінальна інтеграція: ProtectedRoutes + AdvancedCollapsibleNav
 
 ## 📋 Огляд

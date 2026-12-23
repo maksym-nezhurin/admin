@@ -1,70 +1,24 @@
 import { Route } from 'react-router-dom';
 import { PrivateRoute } from './PrivateRoute';
-import { RoleGuard, withRoleProtection } from '../components/RoleGuard';
+import { Can } from '../components/Can';
+import { PAGE_ACCESS, type PageAccess } from '../permissions/permissions';
 import { ROUTES, PAGES, LAYOUTS } from './constants';
 import { AccessDenied } from '../components/Restrictions/AccessDenied';
 
 const DEFAULT_FALLBACK = <AccessDenied />;
 
 /**
- * 🎯 Покращені роути з захистом на основі ролей
+ * A page the admin may open only with `access` (PAGE_ACCESS, ADR-002). The server
+ * refuses the page's calls anyway; this keeps the admin from landing on a dead page.
  */
-
-// Компонент для захисту роутів за рівнем
-const LevelProtectedRoute: React.FC<{
-  level: number;
+const PageRoute: React.FC<{
+  access: PageAccess;
   children: React.ReactNode;
-  fallback?: React.ReactNode;
-}> = ({ level, children, fallback }) => (
-  <RoleGuard level={level} fallback={fallback}>
+}> = ({ access, children }) => (
+  <Can access={access} fallback={DEFAULT_FALLBACK}>
     {children}
-  </RoleGuard>
+  </Can>
 );
-
-// Компонент для захисту роутів за ролями
-const RoleProtectedRoute: React.FC<{
-  roles: string[];
-  children: React.ReactNode;
-  fallback?: React.ReactNode;
-}> = ({ roles, children, fallback }) => (
-  <RoleGuard roles={roles} fallback={fallback}>
-    {children}
-  </RoleGuard>
-);
-
-// Компонент для комбінованого захисту
-const CombinedProtectedRoute: React.FC<{
-  roles?: string[];
-  level?: number;
-  children: React.ReactNode;
-  fallback?: React.ReactNode;
-}> = ({ roles, level, children, fallback = DEFAULT_FALLBACK }) => {
-  if (roles && level) {
-    return (
-      <RoleGuard roles={roles} level={level} fallback={fallback}>
-        {children}
-      </RoleGuard>
-    );
-  }
-  
-  if (roles) {
-    return (
-      <RoleGuard roles={roles} fallback={fallback}>
-        {children}
-      </RoleGuard>
-    );
-  }
-  
-  if (level) {
-    return (
-      <RoleGuard level={level} fallback={fallback}>
-        {children}
-      </RoleGuard>
-    );
-  }
-  
-  return <>{children}</>;
-};
 
 /**
  * 🎯 Основні роути з захистом
@@ -87,152 +41,111 @@ export const ProtectedCoreRoutes = (
       element={<PAGES.Dashboard />} 
     />
     
-    {/* Базові роути для всіх залогінених (USER+) */}
+    {/* Pages for anyone signed in */}
     <Route 
       path={ROUTES.PROFILE} 
       element={
-        <LevelProtectedRoute level={10}>
+        <PageRoute access={PAGE_ACCESS.profile}>
           <PAGES.Profile />
-        </LevelProtectedRoute>
+        </PageRoute>
       } 
     />
     
     <Route 
       path={ROUTES.SETTINGS} 
       element={
-        <LevelProtectedRoute level={40}>
+        <PageRoute access={PAGE_ACCESS.settings}>
           <PAGES.Settings />
-        </LevelProtectedRoute>
+        </PageRoute>
       } 
     />
 
     <Route 
       path={ROUTES.ANNOUNCEMENTS} 
       element={
-        <LevelProtectedRoute level={40}>
+        <PageRoute access={PAGE_ACCESS.announcements}>
           <PAGES.Announcements />
-        </LevelProtectedRoute>
+        </PageRoute>
       } 
     />
     
     <Route 
       path={ROUTES.ANNOUNCEMENT_DETAIL} 
       element={
-        <LevelProtectedRoute level={40}>
+        <PageRoute access={PAGE_ACCESS.announcements}>
           <PAGES.Announcement />
-        </LevelProtectedRoute>
+        </PageRoute>
       } 
     />
 
-    {/* Менеджерські роути (MANAGER+) */}
+    {/* Staff tools */}
     <Route 
       path={ROUTES.SCRAPPER} 
       element={
-        <LevelProtectedRoute level={60}>
+        <PageRoute access={PAGE_ACCESS.scrapper}>
           <LAYOUTS.Scrapper />
-        </LevelProtectedRoute>
+        </PageRoute>
       }
     >
       <Route index element={<PAGES.DashboardScrapper />} />
       <Route path={ROUTES.SCRAPPER_TASK} element={<PAGES.ScrapperTask />} />
     </Route>
 
-    {/* Адмінські роути (ADMIN+) */}
+    {/* Admin pages: each needs its permission code */}
     <Route 
       path={ROUTES.USERS} 
       element={
-        <LevelProtectedRoute level={80}>
+        <PageRoute access={PAGE_ACCESS.users}>
           <PAGES.Users />
-        </LevelProtectedRoute>
+        </PageRoute>
       } 
     />
 
     <Route
       path={ROUTES.ADMIN}
       element={
-        <LevelProtectedRoute level={80}>
+        <PageRoute access={PAGE_ACCESS.admin}>
           <PAGES.Admin />
-        </LevelProtectedRoute>
+        </PageRoute>
       }
     />
 
     <Route
       path={ROUTES.CATALOG_MODERATION}
       element={
-        <LevelProtectedRoute level={80}>
+        <PageRoute access={PAGE_ACCESS.catalogModeration}>
           <PAGES.CatalogModeration />
-        </LevelProtectedRoute>
+        </PageRoute>
       }
     />
 
     <Route
       path={ROUTES.SERVICE_HISTORY_MODERATION}
       element={
-        <LevelProtectedRoute level={80}>
+        <PageRoute access={PAGE_ACCESS.serviceHistoryModeration}>
           <PAGES.ServiceHistoryModeration />
-        </LevelProtectedRoute>
+        </PageRoute>
       }
     />
 
-    <Route 
-      path={ROUTES.ROLE_EXAMPLES} 
-      element={
-        <LevelProtectedRoute level={80}>
-          <PAGES.RoleExamples />
-        </LevelProtectedRoute>
-      } 
-    />
 
     <Route 
       path={ROUTES.AUDIT} 
       element={
-        <LevelProtectedRoute level={85}>
+        <PageRoute access={PAGE_ACCESS.audit}>
           <PAGES.Audit />
-        </LevelProtectedRoute>
+        </PageRoute>
       } 
     />
 
     <Route 
       path={ROUTES.SYSTEM} 
       element={
-        <LevelProtectedRoute level={90}>
+        <PageRoute access={PAGE_ACCESS.system}>
           <PAGES.System />
-        </LevelProtectedRoute>
+        </PageRoute>
       } 
     />
 
-    {/* Роут для прикладів ролей */}
-    <Route 
-      path="role-examples" 
-      element={
-        <RoleProtectedRoute 
-          roles={['ADMIN', 'SUPER_ADMIN']}
-          fallback={<div>Доступ заборонено</div>}
-        >
-          {/* Імпортуємо сторінку з прикладами */}
-          <PAGES.RoleExamples />
-        </RoleProtectedRoute>
-      } 
-    />
-
-    {/* Аудит роути */}
-    <Route 
-      path="audit" 
-      element={
-        <CombinedProtectedRoute 
-          roles={['ADMIN', 'SUPER_ADMIN']}
-          level={80}
-          fallback={<div>Доступ заборонено</div>}
-        >
-          {/* Аудит сторінки */}
-          <div>Аудит дій</div>
-        </CombinedProtectedRoute>
-      } 
-    />
   </Route>
 );
-
-export const ProtectedSystemPage = withRoleProtection(() => <div>Система</div>, {
-  roles: ['SUPER_ADMIN'],
-  fallback: <div>Тільки для SUPER_ADMIN</div>
-});

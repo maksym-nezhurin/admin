@@ -2,7 +2,6 @@ import { Text, Title, Stack } from '@mantine/core';
 
 import { useAuth } from '../contexts/AuthContext';
 import { useTypedTranslation } from '../i18n';
-import { useRoles } from '../hooks/useRoles';
 
 const greetingKeyByRoleName: Record<string, string> = {
     SUPER_ADMIN: 'common.to_superadmin',
@@ -15,9 +14,8 @@ const greetingKeyByRoleName: Record<string, string> = {
 export const Welcome = () => {
     const { userInfo, roleLevel } = useAuth();  
     const { t } = useTypedTranslation();
-    const { getHighestRole } = useRoles();
-    const highestRole = getHighestRole(); // { name, level }
-    const key = highestRole ? greetingKeyByRoleName[highestRole.name] ?? 'common.to_guest' : 'common.to_guest';
+    // Display only: the greeting names the highest role; access comes from usePermissions().
+    const key = roleLevel ? greetingKeyByRoleName[roleLevel.name] ?? 'common.to_guest' : 'common.to_guest';
 
     return userInfo && roleLevel ? (
         <Stack>
