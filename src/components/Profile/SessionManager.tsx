@@ -43,6 +43,9 @@ export const SessionManager: React.FC<SessionManagerProps> = ({
   compact = false
 }) => {  
   const { userInfo, roleLevel } = useAuth();
+  // The profile from /auth/me has `id`; there is no `sub` on it (that is a JWT claim),
+  // so the revoke calls used to send an empty user id: DELETE /auth/sessions//all → 404.
+  const userId = userInfo?.id ?? '';
   const { data: sessionsData, isLoading } = useUserSessions(userInfo?.id);
   console.log('📊 SessionsPage - sessionsData:', sessionsData);
 
@@ -59,7 +62,7 @@ export const SessionManager: React.FC<SessionManagerProps> = ({
   // Мутація для відкликання сесії
   const revokeSessionMutation = useMutation({
     mutationFn: ({ sessionId }: { sessionId: string }) => 
-      authService.revokeSession(userInfo?.sub || '', sessionId),
+      authService.revokeSession(userId, sessionId),
     onSuccess: () => {
       notifications.show({
         title: 'Сесію відкликано',
@@ -106,7 +109,7 @@ export const SessionManager: React.FC<SessionManagerProps> = ({
 
   // Мутація для відкликання всіх сесій
   const revokeAllSessionsMutation = useMutation({
-    mutationFn: () => authService.revokeAllSessions(userInfo?.sub || ''),
+    mutationFn: () => authService.revokeAllSessions(userId),
     onSuccess: () => {
       notifications.show({
         title: 'Всі сесії відкликано',
