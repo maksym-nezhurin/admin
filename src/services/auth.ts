@@ -9,15 +9,28 @@ import { ROUTES } from './constant';
  * @returns {Promise<AuthResponse>}
  */
 
+/**
+ * user-service used to send the user's passwordHash in the login response, and this app
+ * stored that response in localStorage (AUT-151). Never keep it: strip it when saving,
+ * and when reading a copy saved before the fix.
+ */
+function withoutPasswordHash<T>(response: T): T {
+  const user = (response as { user?: Record<string, unknown> } | null)?.user;
+  if (!user || !('passwordHash' in user)) return response;
+  const { passwordHash: _dropped, ...safeUser } = user;
+  void _dropped;
+  return { ...response, user: safeUser } as T;
+}
+
 export const authService = {
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
     try {
       const tokenResponse = await apiClient.post<Omit<AuthResponse, 'user'>>(`/${ROUTES.AUTH}/login`, credentials);
       
       if (tokenResponse.data.access_token) {
-        const fullResponse: AuthResponse = {
+        const fullResponse: AuthResponse = withoutPasswordHash({
           ...tokenResponse.data,
-        };
+        } as AuthResponse);
 
         localStorage.setItem('user', JSON.stringify(fullResponse));
         localStorage.setItem('tokenTimestamp', Date.now().toString());
@@ -76,8 +89,11 @@ export const authService = {
 
   getCurrentUser(): AuthResponse | null {
     const userStr = localStorage.getItem('user');
-    if (userStr) return JSON.parse(userStr);
-    return null;
+    if (!userStr) return null;
+    const stored = JSON.parse(userStr) as AuthResponse;
+    const safe = withoutPasswordHash(stored);
+    if (safe !== stored) localStorage.setItem('user', JSON.stringify(safe));
+    return safe;
   },
 
   /**
