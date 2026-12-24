@@ -3,6 +3,7 @@ import { Text, Title, Stack, Group, Button, MultiSelect, ActionIcon, Modal, Aler
 import { useTypedTranslation, type TranslationKey } from '../i18n';
 import { useRoles } from '../hooks/useRoles';
 import { authService } from '../services/auth';
+import type { AdminUserRow } from '../types/b2bAdmin';
 import { IconTrash, IconUserOff, IconSettings } from '@tabler/icons-react';
 import { Can } from '../components/Can';
 import { usePermissions } from '../hooks/usePermissions';
@@ -12,10 +13,10 @@ const UsersPage = () => {
     const [availableRoles, setAvailableRoles] = useState<any[]>([]);
     const { getAvailableRoles, assignRole, removeRole } = useRoles();
     const { can } = usePermissions();
-    const [users, setUsers] = useState<any[]>([]);
+    const [users, setUsers] = useState<AdminUserRow[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [selectedUser, setSelectedUser] = useState<any | null>(null);
+    const [selectedUser, setSelectedUser] = useState<AdminUserRow | null>(null);
     const [roleModalOpen, setRoleModalOpen] = useState(false);
     const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
 
@@ -61,10 +62,10 @@ const UsersPage = () => {
         }
     };
 
-    const handleRemoveRole = async (userId: string, roleId: string) => {
+    const handleRemoveRole = async (user: AdminUserRow, roleName: string) => {
         try {
             setError(null);
-            await removeRole(userId, roleId);
+            await removeRole(user.id, user.roles, roleName);
             await onHandleGetAllUsers(); // Refresh users list
         } catch (error) {
             console.error('Failed to remove role:', error);
@@ -77,7 +78,7 @@ const UsersPage = () => {
 
         try {
             setError(null);
-            await authService.deleteUser(userId, true); // soft delete by default
+            await authService.deactivateUser(userId); // soft delete; sessions revoked
             await onHandleGetAllUsers(); // Refresh users list
         } catch (error) {
             console.error('Failed to delete user:', error);
@@ -85,10 +86,10 @@ const UsersPage = () => {
         }
     };
 
-    const openRoleModal = (user: any) => {
+    const openRoleModal = (user: AdminUserRow) => {
         setSelectedUser(user);
         // Використовуємо імена ролей як value для Select
-        setSelectedRoles(user.roles?.map((r: any) => r.role.name) || []);
+        setSelectedRoles(user.roles ?? []);
         setRoleModalOpen(true);
     };
 
@@ -120,16 +121,16 @@ const UsersPage = () => {
                 )}
 
                 <Stack>
-                    {users.map((user: any) => (
+                    {users.map((user) => (
                         <Paper key={user.id} withBorder shadow="xs" radius="md" p="md">
                             <Group position="apart" align="flex-start">
                                 <Stack spacing={4}>
                                     <Text fw={600}>{user.username}</Text>
                                     <Text size="sm" c="dimmed">{user.email}</Text>
                                     <Group mt={6} spacing={6}>
-                                        {user.roles?.map((userRole: any) => (
+                                        {user.roles?.map((roleName: string) => (
                                             <Badge
-                                                key={userRole.role.id}
+                                                key={roleName}
                                                 variant="light"
                                                 size="sm"
                                                 rightSection={
@@ -137,13 +138,13 @@ const UsersPage = () => {
                                                         variant="subtle"
                                                         size="xs"
                                                         color="red"
-                                                        onClick={() => handleRemoveRole(user.id, userRole.role.id)}
+                                                        onClick={() => handleRemoveRole(user, roleName)}
                                                     >
                                                         <IconUserOff size={10} />
                                                     </ActionIcon>
                                                 }
                                             >
-                                                {userRole.role.name}
+                                                {roleName}
                                             </Badge>
                                         ))}
                                     </Group>
