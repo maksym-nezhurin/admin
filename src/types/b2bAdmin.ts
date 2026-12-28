@@ -63,6 +63,11 @@ export type AdminUserRow = {
   personVerificationStatus: string;
   isActive: boolean;
   roles: string[];
+  /**
+   * Whether you outrank this user, so you may delete them or change their roles. Sent by
+   * user-service; the server refuses these calls anyway when it is false.
+   */
+  canActOn: boolean;
   companies: Array<{
     id: string;
     displayName: string;
