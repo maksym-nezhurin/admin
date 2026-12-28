@@ -17,6 +17,7 @@ import {
   IconSettings,
   IconBell,
   IconUsers,
+  IconUserCheck,
   IconClipboard,
   IconChartBar,
   IconHistory
@@ -36,6 +37,8 @@ interface MenuItem {
   access?: PageAccess;
   badge?: string;
   description?: TranslationKey;
+  /** Shown when the label key isn't in the i18n package yet. */
+  fallback?: string;
   isNew?: boolean;
   isPopular?: boolean;
   disabled?: boolean;
@@ -132,6 +135,15 @@ const MENU_SECTIONS: MenuSection[] = [
         icon: <IconUsers size={14} />,
         isPopular: true
       },
+ {
+        // Not in the i18n package yet: `fallback` shows meanwhile (AUT-92).
+        label: 'menu.sections.admin.items.demo_accounts.label' as TranslationKey,
+        fallback: 'Demo accounts',
+        path: 'demo-accounts',
+        access: PAGE_ACCESS.demoAccounts,
+        icon: <IconUserCheck size={14} />,
+        isNew: true,
+      },
       { 
         label: 'menu.sections.admin.items.admin.label', 
         path: 'admin',
@@ -223,7 +235,7 @@ const AdvancedMenuItemComponent: React.FC<{
                 c={isActive ? activeColor : textColor}
                 style={{ lineHeight: '1.4' }}
               >
-                {t(item.label)}
+                {t(item.label, item.fallback ? { defaultValue: item.fallback } : undefined)}
               </Text>
               {item.isNew && (
                 <Badge size="xs" color="green" variant="light">
