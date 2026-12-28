@@ -383,9 +383,14 @@ const AdminPage = () => {
                         {c.partnerListing ? (
                           <>
                             <Text size="xs">/partners/{c.partnerListing.slug}</Text>
-                            <Badge size="xs" mt={4}>
-                              {c.partnerListing.status}
-                            </Badge>
+                            <Group spacing={4} mt={4}>
+                              <Badge size="xs">{c.partnerListing.status}</Badge>
+                              {c.partnerListing.googlePlaceId ? (
+                                <Badge size="xs" color="teal" variant="light">
+                                  Google
+                                </Badge>
+                              ) : null}
+                            </Group>
                           </>
                         ) : (
                           <Text size="xs" c="dimmed">
