@@ -109,5 +109,7 @@ export type AdminCompanyRow = {
     displayName: string;
     city: string;
     regionId: string;
+    /** Linked Google place (AUT-114): the business page shows its Google rating. */
+    googlePlaceId?: string | null;
   } | null;
 };
