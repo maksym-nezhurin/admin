@@ -134,7 +134,7 @@ const UsersPage = () => {
                                                 variant="light"
                                                 size="sm"
                                                 rightSection={
-                                                    can('admin.user.role.assign', user.countryCode) && <ActionIcon
+                                                    user.canActOn && can('admin.user.role.assign', user.countryCode) && <ActionIcon
                                                         variant="subtle"
                                                         size="xs"
                                                         color="red"
@@ -150,8 +150,8 @@ const UsersPage = () => {
                                     </Group>
                                 </Stack>
 
-                                {/* Кнопки дій */}
-                                <Group>
+                                {/* Кнопки дій: only on users you outrank (canActOn) */}
+                                {user.canActOn && <Group>
                                     <Can permission="admin.user.role.assign" countryCode={user.countryCode}>
                                         <ActionIcon
                                             variant="light"
@@ -173,7 +173,7 @@ const UsersPage = () => {
                                             <IconTrash size={16} />
                                         </ActionIcon>
                                     </Can>
-                                </Group>
+                                </Group>}
                             </Group>
                         </Paper>
                     ))}
