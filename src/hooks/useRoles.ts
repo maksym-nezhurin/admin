@@ -43,36 +43,24 @@ export const useRoles = () => {
     }
   };
 
-  // Призначити ролі користувачу (масив імен ролей)
-  const assignRole = async (userId: string, roles: string[]) => {
-    try {
-      await authService.assignRolesToUser(userId, roles);
-      return true;
-    } catch (error) {
-      console.error('Failed to assign role:', error);
-      return false;
-    }
+  /**
+   * Set a user's roles (role names). Throws on failure, so the page can show why, for
+   * example a 403 when the admin may not change this user's roles.
+   */
+  const assignRole = async (userId: string, roleNames: string[]) => {
+    await authService.setUserRoles(userId, roleNames);
   };
 
-  // Видалити роль у користувача
-  const removeRole = async (userId: string, roleId: string) => {
-    try {
-      await authService.removeRoleFromUser(userId, roleId);
-      return true;
-    } catch (error) {
-      console.error('Failed to remove role:', error);
-      return false;
-    }
-  };
-
-  // Отримати повні права доступу користувача
-  const getUserPermissions = async (userId: string, countryCode?: string) => {
-    try {
-      return await authService.getUserPermissions(userId, countryCode);
-    } catch (error) {
-      console.error('Failed to get user permissions:', error);
-      return null;
-    }
+  /** Remove one role by name: the user keeps the rest. Throws on failure. */
+  const removeRole = async (
+    userId: string,
+    currentRoles: readonly string[],
+    roleName: string,
+  ) => {
+    await authService.setUserRoles(
+      userId,
+      currentRoles.filter((name) => name !== roleName),
+    );
   };
 
   return {
@@ -86,6 +74,5 @@ export const useRoles = () => {
     // Управління ролями
     assignRole,
     removeRole,
-    getUserPermissions,
   };
 };

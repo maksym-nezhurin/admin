@@ -1,7 +1,11 @@
 import apiClient from '../api/apiClient';
-import type { ISession, IUser } from '../types/auth';
+import type { IRoleLevel, ISession, IUser } from '../types/auth';
 import type { AuthResponse, LoginCredentials, RegisterResponse, IRegisterForm } from '../types/auth'; 
 import { ROUTES } from './constant';
+import type { AdminUserRow } from '../types/b2bAdmin';
+
+/** Admin API (user-service /admin/*, behind the gateway's staff gate). */
+const ADMIN = 'v1/admin';
 import { summaryFrom, type PermissionSummary } from '../permissions/permissions';
 
 /**
@@ -109,78 +113,36 @@ export const authService = {
   },
 
   /**
-   * Get all users (super admin only)
+   * Users in the admin's countries (GET /v1/admin/users). Each row's `roles` is a list
+   * of role names.
    */
-  async getAllUsers(): Promise<any[]> {
-    const response = await apiClient.get(`${ROUTES.AUTH}/users`);
+  async getAllUsers(): Promise<AdminUserRow[]> {
+    const response = await apiClient.get(`${ADMIN}/users`);
     return response.data;
   },
 
-  /**
-   * Assign roles to user
-   */
-  async assignRolesToUser(userId: string, roles: string[]): Promise<any> {
-    // Backend expects body: { roles: string[] } where each value is role name (enum)
-    const response = await apiClient.post(`${ROUTES.AUTH}/users/${userId}/roles`, { roles });
+  /** Replace a user's roles with `roles` (role names). Also used to remove one role. */
+  async setUserRoles(userId: string, roles: string[]): Promise<unknown> {
+    const response = await apiClient.post(`${ADMIN}/users/${userId}/roles`, { roles });
     return response.data;
   },
 
-  /**
-   * Remove role from user
-   */
-  async removeRoleFromUser(userId: string, roleId: string): Promise<any> {
-    const response = await apiClient.delete(`${ROUTES.AUTH}/users/${userId}/roles/${roleId}`);
+  /** Deactivate a user (soft delete); their sessions are revoked too. */
+  async deactivateUser(userId: string): Promise<unknown> {
+    const response = await apiClient.delete(`${ADMIN}/users/${userId}`);
     return response.data;
   },
 
-  /**
-   * Delete user
-   */
-  async deleteUser(userId: string, soft: boolean = true): Promise<any> {
-    const response = await apiClient.delete(`${ROUTES.AUTH}/users/${userId}`, { 
-      params: { soft } 
-    });
+  /** All roles, highest first, for the role picker. */
+  async getAllRoles(): Promise<IRoleLevel[]> {
+    const response = await apiClient.get(`${ADMIN}/roles`);
     return response.data;
   },
 
-  /**
-   * Get all roles
-   */
-  async getAllRoles(): Promise<any[]> {
-    const response = await apiClient.get(`${ROUTES.AUTH}/roles`);
-    return response.data;
-  },
-
-  /**
-   * Get user permissions
-   */
   /** The signed-in user's permission codes and their markets (ADR-002). */
   async getMyPermissions(): Promise<PermissionSummary> {
     const response = await apiClient.get(`${ROUTES.AUTH}/me/permissions`);
     return summaryFrom(response.data);
-  },
-
-  async getUserPermissions(userId: string, countryCode?: string): Promise<any> {
-    const params = countryCode ? { countryCode } : {};
-    const response = await apiClient.get(`${ROUTES.AUTH}/users/${userId}/permissions`, { params });
-    return response.data;
-  },
-
-  /**
-   * Check specific permission
-   */
-  async hasPermission(userId: string, action: string, resource: string, countryCode?: string): Promise<{ hasPermission: boolean }> {
-    const params = { action, resource, ...(countryCode && { countryCode }) };
-    const response = await apiClient.get(`${ROUTES.AUTH}/users/${userId}/permissions/check`, { params });
-    return response.data;
-  },
-
-  /**
-   * Get user highest role
-   */
-  async getUserHighestRole(userId: string): Promise<any> {
-    const response = await apiClient.get(`${ROUTES.AUTH}/users/${userId}/highest-role`);
-    return response.data;
   },
 
   /**
@@ -214,39 +176,9 @@ export const authService = {
     return response.data;
   },
 
-  /**
-   * Delete specific refresh token (force logout)
-   */
-  async deleteRefreshToken(tokenId: string): Promise<any> {
-    try {
-      console.log('🗑️ Deleting refresh token with ID:', tokenId);
-      const url = `${ROUTES.AUTH}/tokens/${tokenId}`;
-      console.log('🌐 Making DELETE request to URL:', url);
-      
-      const response = await apiClient.delete(url);
-      console.log('✅ Delete response:', response.data);
-      return response.data;
-    } catch (error) {
-      console.error('❌ Failed to delete refresh token:', error);
-      const err: any = error;
-      console.error('❌ Error details:', err?.response?.data);
-      throw error;
-    }
-  },
-
-  /**
-   * Delete all refresh tokens for user (force logout)
-   */
-  async deleteAllUserRefreshTokens(userId: string): Promise<any> {
-    const response = await apiClient.delete(`${ROUTES.AUTH}/tokens/user/${userId}`);
-    return response.data;
-  },
-
-  /**
-   * Force logout user with reason
-   */
-  async forceLogoutUser(userId: string, reason?: string): Promise<any> {
-    const response = await apiClient.post(`${ROUTES.AUTH}/users/${userId}/force-logout`, { reason });
+  /** End one of a user's sessions (DELETE /v1/admin/tokens/:id). */
+  async deleteRefreshToken(tokenId: string): Promise<unknown> {
+    const response = await apiClient.delete(`${ADMIN}/tokens/${tokenId}`);
     return response.data;
   },
 };

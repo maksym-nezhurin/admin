@@ -63,7 +63,7 @@ export const ActiveUserSwitcher = () => {
                     <Title order={5}>Users ({users.length})</Title>
                     {users.map((user: any) => (
                         <Text key={user.id} size="sm">
-                            {user.username} ({user.email}) - Roles: {user.roles?.map((r: any) => r.role?.name).join(', ') || 'None'}
+                            {user.username} ({user.email}) - Roles: {user.roles?.join(', ') || 'None'}
                         </Text>
                     ))}
                 </div>
