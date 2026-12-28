@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Text, Title, Stack, Group, Button, MultiSelect, ActionIcon, Modal, Alert, Badge, Paper } from '@mantine/core';
+import { Text, Title, Stack, Group, Button, MultiSelect, ActionIcon, Modal, Alert, Badge, Paper, Chip } from '@mantine/core';
 import { useTypedTranslation, type TranslationKey } from '../i18n';
 import { useRoles } from '../hooks/useRoles';
 import { authService } from '../services/auth';
@@ -7,18 +7,35 @@ import type { AdminUserRow } from '../types/b2bAdmin';
 import { IconTrash, IconUserOff, IconSettings } from '@tabler/icons-react';
 import { Can } from '../components/Can';
 import { usePermissions } from '../hooks/usePermissions';
+import {
+    MARKETS,
+    grantableMarkets,
+    initialRoleMarkets,
+    isStaffRole,
+    rolesMissingMarkets,
+} from '../permissions/roleMarkets';
+
+/** The server's reason (e.g. "Outside your countries … SK"), when it sent one. */
+function serverMessage(error: unknown): string | null {
+    const message = (error as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+    if (Array.isArray(message)) return message.join('; ');
+    return typeof message === 'string' ? message : null;
+}
 
 const UsersPage = () => {
     const { t } = useTypedTranslation();
     const [availableRoles, setAvailableRoles] = useState<any[]>([]);
     const { getAvailableRoles, assignRole, removeRole } = useRoles();
-    const { can } = usePermissions();
+    const { can, countriesFor } = usePermissions();
+    const grantable = grantableMarkets(countriesFor('admin.user.role.assign'));
     const [users, setUsers] = useState<AdminUserRow[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [selectedUser, setSelectedUser] = useState<AdminUserRow | null>(null);
     const [roleModalOpen, setRoleModalOpen] = useState(false);
     const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
+    const [roleMarkets, setRoleMarkets] = useState<Record<string, string[]>>({});
+    const missingMarkets = rolesMissingMarkets(roleMarkets);
 
     const onHandleGetAllUsers = async () => {
         try {
@@ -50,15 +67,18 @@ const UsersPage = () => {
 
         try {
             setError(null);
-            // Призначити ролі за іменами (бекенд очікує roles: string[])
-            await assignRole(selectedUser.id, selectedRoles);
+            if (missingMarkets.length > 0) return;
+            // Role names, plus the markets of each staff role
+            await assignRole(selectedUser.id, selectedRoles, roleMarkets);
         } catch (error) {
             console.error('Failed to assign roles:', error);
-            setError(t('users.assign_error' as TranslationKey));
+            const reason = serverMessage(error);
+            setError(`${t('users.assign_error' as TranslationKey)}${reason ? `: ${reason}` : ''}`);
         } finally {
             await onHandleGetAllUsers(); // Refresh users list
             setRoleModalOpen(false);
             setSelectedRoles([]);
+            setRoleMarkets({});
         }
     };
 
@@ -69,7 +89,8 @@ const UsersPage = () => {
             await onHandleGetAllUsers(); // Refresh users list
         } catch (error) {
             console.error('Failed to remove role:', error);
-            setError(t('users.remove_role_error' as TranslationKey));
+            const reason = serverMessage(error);
+            setError(`${t('users.remove_role_error' as TranslationKey)}${reason ? `: ${reason}` : ''}`);
         }
     };
 
@@ -90,7 +111,29 @@ const UsersPage = () => {
         setSelectedUser(user);
         // Використовуємо імена ролей як value для Select
         setSelectedRoles(user.roles ?? []);
+        setRoleMarkets(
+            initialRoleMarkets({
+                selectedRoles: user.roles ?? [],
+                current: user.roleMarkets ?? {},
+                previous: {},
+                userCountry: user.countryCode,
+                grantable,
+            }),
+        );
         setRoleModalOpen(true);
+    };
+
+    const changeSelectedRoles = (values: string[]) => {
+        setSelectedRoles(values);
+        setRoleMarkets((previous) =>
+            initialRoleMarkets({
+                selectedRoles: values,
+                current: selectedUser?.roleMarkets ?? {},
+                previous,
+                userCountry: selectedUser?.countryCode ?? null,
+                grantable,
+            }),
+        );
     };
 
     useEffect(() => {
@@ -144,7 +187,9 @@ const UsersPage = () => {
                                                     </ActionIcon>
                                                 }
                                             >
-                                                {roleName}
+                                                {user.roleMarkets?.[roleName]?.length
+                                                    ? `${roleName} · ${user.roleMarkets[roleName].join(', ')}`
+                                                    : roleName}
                                             </Badge>
                                         ))}
                                     </Group>
@@ -198,15 +243,53 @@ const UsersPage = () => {
                             label: role.label 
                         }))}
                         value={selectedRoles}
-                        onChange={(values) => setSelectedRoles(values)}
+                        onChange={changeSelectedRoles}
                         searchable
                     />
+
+                    {selectedRoles.filter(isStaffRole).map((role) => (
+                        <Group key={role} spacing="sm">
+                            <Text size="sm" fw={600} w={110}>{role}</Text>
+                            <Text size="sm" c="dimmed">
+                                {t('users.markets' as TranslationKey, { defaultValue: 'Markets' })}:
+                            </Text>
+                            <Chip.Group
+                                multiple
+                                value={roleMarkets[role] ?? []}
+                                onChange={(codes: string[]) =>
+                                    setRoleMarkets((prev) => ({ ...prev, [role]: [...codes].sort() }))
+                                }
+                            >
+                                <Group spacing={6}>
+                                    {MARKETS.map((market) => (
+                                        <Chip
+                                            key={market}
+                                            value={market}
+                                            size="xs"
+                                            disabled={!grantable.includes(market)}
+                                        >
+                                            {market}
+                                        </Chip>
+                                    ))}
+                                </Group>
+                            </Chip.Group>
+                        </Group>
+                    ))}
+
+                    {missingMarkets.length > 0 && (
+                        <Text size="sm" c="red">
+                            {t('users.choose_markets' as TranslationKey, {
+                                defaultValue: 'Choose at least one market for {{roles}}',
+                                roles: missingMarkets.join(', '),
+                            })}
+                        </Text>
+                    )}
                     
                     <Group position="right">
                         <Button variant="light" onClick={() => setRoleModalOpen(false)}>
                             {t('common.cancel')}
                         </Button>
-                        <Button onClick={handleAssignRoles}>
+                        <Button onClick={handleAssignRoles} disabled={missingMarkets.length > 0}>
                             {t('users.assign_roles')}
                         </Button>
                     </Group>
