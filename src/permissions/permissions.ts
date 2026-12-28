@@ -95,6 +95,7 @@ export const PAGE_ACCESS = {
   announcements: 'staff',
   scrapper: 'admin.catalog.moderate',
   users: 'admin.user.read',
+  demoAccounts: 'admin.user.read',
   admin: 'admin.org.read',
   catalogModeration: 'admin.catalog.moderate',
   serviceHistoryModeration: 'admin.history.moderate',

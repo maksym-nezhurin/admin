@@ -101,6 +101,15 @@ export const ProtectedCoreRoutes = (
       } 
     />
 
+    <Route 
+      path={ROUTES.DEMO_ACCOUNTS} 
+      element={
+        <PageRoute access={PAGE_ACCESS.demoAccounts}>
+          <PAGES.DemoAccounts />
+        </PageRoute>
+      } 
+    />
+
     <Route
       path={ROUTES.ADMIN}
       element={
