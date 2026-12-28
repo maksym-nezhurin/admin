@@ -63,6 +63,8 @@ export type AdminUserRow = {
   personVerificationStatus: string;
   isActive: boolean;
   roles: string[];
+  /** Markets of each staff role, e.g. { SUPPORT: ['PL', 'SK'] }. */
+  roleMarkets: Record<string, string[]>;
   /**
    * Whether you outrank this user, so you may delete them or change their roles. Sent by
    * user-service; the server refuses these calls anyway when it is false.

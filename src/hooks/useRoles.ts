@@ -44,11 +44,15 @@ export const useRoles = () => {
   };
 
   /**
-   * Set a user's roles (role names). Throws on failure, so the page can show why, for
-   * example a 403 when the admin may not change this user's roles.
+   * Set a user's roles (role names) and the markets of staff roles. Throws on failure,
+   * so the page can show why, for example a 403 for a market outside the admin's own.
    */
-  const assignRole = async (userId: string, roleNames: string[]) => {
-    await authService.setUserRoles(userId, roleNames);
+  const assignRole = async (
+    userId: string,
+    roleNames: string[],
+    markets?: Record<string, string[]>,
+  ) => {
+    await authService.setUserRoles(userId, roleNames, markets);
   };
 
   /** Remove one role by name: the user keeps the rest. Throws on failure. */

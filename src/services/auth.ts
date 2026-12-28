@@ -122,8 +122,15 @@ export const authService = {
   },
 
   /** Replace a user's roles with `roles` (role names). Also used to remove one role. */
-  async setUserRoles(userId: string, roles: string[]): Promise<unknown> {
-    const response = await apiClient.post(`${ADMIN}/users/${userId}/roles`, { roles });
+  async setUserRoles(
+    userId: string,
+    roles: string[],
+    markets?: Record<string, string[]>,
+  ): Promise<unknown> {
+    const response = await apiClient.post(`${ADMIN}/users/${userId}/roles`, {
+      roles,
+      ...(markets ? { markets } : {}),
+    });
     return response.data;
   },
 
