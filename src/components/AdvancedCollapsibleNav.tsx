@@ -62,7 +62,6 @@ const MENU_SECTIONS: MenuSection[] = [
     icon: <IconHome size={16} />,
     defaultOpen: true,
     description: 'menu.sections.main.description',
-    color: '#339af0',
     items: [
       { 
         label: 'menu.sections.main.items.dashboard.label', 
@@ -109,7 +108,6 @@ const MENU_SECTIONS: MenuSection[] = [
     icon: <IconTools size={16} />,
     badge: 'PRO',
     description: 'menu.sections.tools.description',
-    color: '#ff6b6b',
     items: [
       { 
         label: 'menu.sections.tools.items.scrapper.label', 
@@ -125,7 +123,6 @@ const MENU_SECTIONS: MenuSection[] = [
     icon: <IconShield size={16} />,
     badge: 'ADMIN',
     description: 'menu.sections.admin.description',
-    color: '#845ef7',
     items: [
       { 
         label: 'menu.sections.admin.items.users.label', 
@@ -213,9 +210,9 @@ const AdvancedMenuItemComponent: React.FC<{
   const theme = useMantineTheme();
   
   const isDark = theme.colorScheme === 'dark';
-  const activeColor = isDark ? theme.colors.blue[4] : '#339af0';
-  const textColor = isDark ? theme.colors.gray[0] : '#495057';
-  const iconColor = isDark ? theme.colors.gray[4] : '#868e96';
+  const activeColor = isDark ? theme.colors.gold[5] : theme.colors.brand[6];
+  const textColor = isDark ? theme.colors.gray[0] : '#3D4540';
+  const iconColor = isDark ? theme.colors.gray[4] : '#5A635D';
   
   return (
     <Tooltip 
@@ -249,7 +246,7 @@ const AdvancedMenuItemComponent: React.FC<{
               )}
             </Group>
             {item.badge && (
-              <Badge size="xs" color="blue" variant="light">
+              <Badge size="xs" color="brand" variant="light">
                 {item.badge}
               </Badge>
             )}
@@ -262,7 +259,7 @@ const AdvancedMenuItemComponent: React.FC<{
         disabled={item.disabled}
         style={{
           borderLeft: isActive ? `3px solid ${activeColor}` : '3px solid transparent',
-          backgroundColor: isActive ? (isDark ? theme.colors.dark[7] : '#f8f9fa') : 'transparent',
+          backgroundColor: isActive ? (isDark ? theme.colors.dark[7] : '#F4F2EC') : 'transparent',
           transition: 'all 0.2s ease',
         }}
       />
@@ -285,12 +282,12 @@ const AdvancedMenuSectionComponent: React.FC<{
 
   // Theme-aware colors
   const isDark = theme.colorScheme === 'dark';
-  const borderColor = isDark ? theme.colors.dark[4] : '#e9ecef';
-  const hoverBg = isDark ? theme.colors.dark[6] : '#fafafa';
-  const activeBg = isDark ? theme.colors.dark[7] : '#f8f9fa';
-  const textColor = isDark ? theme.colors.gray[0] : '#495057';
-  const mutedColor = isDark ? theme.colors.gray[4] : '#868e96';
-  const iconColor = isDark ? mutedColor : '#868e96';
+  const borderColor = isDark ? theme.colors.dark[4] : '#ECEDE8';
+  const hoverBg = isDark ? theme.colors.dark[6] : '#FAF8F2';
+  const activeBg = isDark ? theme.colors.dark[7] : '#F4F2EC';
+  const textColor = isDark ? theme.colors.gray[0] : '#3D4540';
+  const mutedColor = isDark ? theme.colors.gray[4] : '#5A635D';
+  const iconColor = isDark ? mutedColor : '#5A635D';
 
   // Перевірити, чи є активні підпункти в цьому розділі
   const hasActiveItem = section.items.some(item => 
@@ -330,7 +327,7 @@ const AdvancedMenuSectionComponent: React.FC<{
           borderBottom: `1px solid ${borderColor}`,
           backgroundColor: hasActiveItem ? activeBg : (isHovered ? hoverBg : 'transparent'),
           transition: 'all 0.2s ease',
-          borderLeft: hasActiveItem ? `3px solid ${section.color || (isDark ? theme.colors.blue[4] : '#339af0')}` : '3px solid transparent',
+          borderLeft: hasActiveItem ? `3px solid ${section.color || (isDark ? theme.colors.gold[5] : theme.colors.brand[6])}` : '3px solid transparent',
         }}
       >
         <Group align="center">
@@ -340,7 +337,7 @@ const AdvancedMenuSectionComponent: React.FC<{
               <Text 
                 fw={hasActiveItem ? 600 : 500} 
                 size="sm"
-                c={hasActiveItem ? (section.color || (isDark ? theme.colors.blue[4] : '#339af0')) : textColor}
+                c={hasActiveItem ? (section.color || (isDark ? theme.colors.gold[5] : theme.colors.brand[6])) : textColor}
                 style={{ lineHeight: '1.4' }}
               >
                 {t(section.label)}
@@ -376,7 +373,7 @@ const AdvancedMenuSectionComponent: React.FC<{
           maxHeight: opened ? '500px' : '0',
           overflow: 'hidden',
           transition: 'max-height 0.3s ease',
-          backgroundColor: isDark ? theme.colors.dark[8] : '#fafafa',
+          backgroundColor: isDark ? theme.colors.dark[8] : '#FAF8F2',
         }}
       >
         {availableItems.map((item) => (
@@ -415,9 +412,9 @@ export const AdvancedCollapsibleNav: React.FC = () => {
 
   // Theme-aware colors
   const isDark = theme.colorScheme === 'dark';
-  const borderColor = isDark ? theme.colors.dark[4] : '#e9ecef';
-  const textColor = isDark ? theme.colors.gray[0] : '#495057';
-  const mutedColor = isDark ? theme.colors.gray[4] : '#868e96';
+  const borderColor = isDark ? theme.colors.dark[4] : '#ECEDE8';
+  const textColor = isDark ? theme.colors.gray[0] : '#3D4540';
+  const mutedColor = isDark ? theme.colors.gray[4] : '#5A635D';
 
   return (
     <div style={{ height: '100vh', overflowY: 'auto', padding: '16px' }}>
@@ -427,7 +424,7 @@ export const AdvancedCollapsibleNav: React.FC = () => {
           style={{ 
             padding: '16px',
             marginBottom: '8px',
-            backgroundColor: isDark ? theme.colors.dark[8] : '#f8f9fa',
+            backgroundColor: isDark ? theme.colors.dark[8] : '#F4F2EC',
             borderRadius: '8px',
             border: `1px solid ${borderColor}`
           }}
@@ -437,7 +434,7 @@ export const AdvancedCollapsibleNav: React.FC = () => {
               <Text size="sm" fw={600} c={textColor}>
                 {t('menu.current_role')}
               </Text>
-              <Text size="lg" fw={700} c={isDark ? theme.colors.blue[4] : '#339af0'}>
+              <Text size="lg" fw={700} c={isDark ? theme.colors.gold[5] : theme.colors.brand[6]}>
                 {roleLevel.name}
               </Text>
               <Text size="xs" c={mutedColor}>

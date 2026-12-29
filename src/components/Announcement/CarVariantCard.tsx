@@ -54,8 +54,8 @@ export const CarVariantCard = ({ variant, selectedVariant, onSelect }: { variant
       </Group>
       <Divider my="xs" />
       <Group spacing={8} mb={4}>
-        <Badge color="blue" variant="dot"><b>Engine:</b> {variant.engineCc ? `${variant.engineCc} (${variant.enginePowerPs})` : '-'}</Badge>
-        <Badge color="blue" variant="dot"><b>Weight:</b> {variant.weightKg || '-'}</Badge>
+        <Badge color="brand" variant="dot"><b>Engine:</b> {variant.engineCc ? `${variant.engineCc} (${variant.enginePowerPs})` : '-'}</Badge>
+        <Badge color="brand" variant="dot"><b>Weight:</b> {variant.weightKg || '-'}</Badge>
       </Group>      
       <Group spacing={8}>
         <Text size="sm"><b>Transmission:</b> {variant.transmissionType || '-'}</Text>

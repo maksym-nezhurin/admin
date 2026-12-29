@@ -30,7 +30,7 @@ export const CarInfo = (props: ICarInfoProps) => {
                     height={250}
                     slideSize="100%"
                     loop
-                    styles={{ indicator: { background: '#228be6' } }}
+                    styles={{ indicator: { background: '#0F2A1F' } }}
                     >
                     {media.map(({ url, id, position }) => (
                         <Carousel.Slide key={id}>
@@ -55,7 +55,7 @@ export const CarInfo = (props: ICarInfoProps) => {
                     minWidth: 0,
                     flex: 1
                 }}>{brand} ({model})</Text>
-                <Badge color="blue" variant="light" ml={8}>
+                <Badge color="brand" variant="light" ml={8}>
                     {type}
                 </Badge>
                 <Badge size='xl' color="red" variant="light" ml={8}>

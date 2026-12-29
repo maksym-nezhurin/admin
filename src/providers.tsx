@@ -4,6 +4,7 @@ import { ApiClientProvider } from './contexts/ApiClientContext';
 import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useUIStore } from './store/uiStore';
+import { motorhavenTheme } from './theme';
 
 const queryClient = new QueryClient();
 
@@ -13,7 +14,7 @@ const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     <MantineProvider
       withGlobalStyles
       withNormalizeCSS
-      theme={{ colorScheme: theme }}
+      theme={motorhavenTheme(theme)}
     >
       {children}
     </MantineProvider>

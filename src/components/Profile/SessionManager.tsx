@@ -201,7 +201,7 @@ export const SessionManager: React.FC<SessionManagerProps> = ({
                   <Text size="sm" fw={500}>
                     {session.username}
                     {session.isCurrent && (
-                      <Badge size="xs" ml="xs" color="blue" variant="light">
+                      <Badge size="xs" ml="xs" color="brand" variant="light">
                         Поточна
                       </Badge>
                     )}
@@ -267,7 +267,7 @@ export const SessionManager: React.FC<SessionManagerProps> = ({
 
   const statsContent = (
     <Group mt="md">
-      <Badge size="sm" color="blue" variant="light">
+      <Badge size="sm" color="brand" variant="light">
         Всього сесій: {sessions.length}
       </Badge>
       <Badge size="sm" color="green" variant="light">

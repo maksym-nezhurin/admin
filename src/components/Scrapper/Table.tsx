@@ -38,7 +38,7 @@ const renderStatus = (status: string) => {
   switch (status) {
     case 'active': return <Badge color="green">Active</Badge>;
     case 'archived': return <Badge color="red">Archived</Badge>;
-    case 'sold': return <Badge color="blue">Sold</Badge>;
+    case 'sold': return <Badge color="brand">Sold</Badge>;
     default: return <div>{status || '-'}</div>;
   }
 }

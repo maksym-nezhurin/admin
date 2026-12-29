@@ -181,29 +181,29 @@ export const ScrapperTaskList = () => {
                     <tr>
                         <th 
                             onClick={() => handleSort('created_at')}
-                            style={{ cursor: 'pointer', backgroundColor: '#f8f9fa', padding: '12px', fontWeight: 600 }}
+                            style={{ cursor: 'pointer', backgroundColor: '#F4F2EC', padding: '12px', fontWeight: 600 }}
                         >
                             {t('scrapper.created_at')} {sortBy === 'created_at' && (sortOrder === 'asc' ? '↑' : '↓')}
                         </th>
                         <th 
                             onClick={() => handleSort('status')}
-                            style={{ cursor: 'pointer', backgroundColor: '#f8f9fa', padding: '12px', fontWeight: 600 }}
+                            style={{ cursor: 'pointer', backgroundColor: '#F4F2EC', padding: '12px', fontWeight: 600 }}
                         >
                             {t('scrapper.status_duration')} {sortBy === 'status' && (sortOrder === 'asc' ? '↑' : '↓')}
                         </th>
-                        <th style={{ backgroundColor: '#f8f9fa', padding: '12px', fontWeight: 600 }}>
+                        <th style={{ backgroundColor: '#F4F2EC', padding: '12px', fontWeight: 600 }}>
                             {t('scrapper.progress')}
                         </th>
                         <th 
                             onClick={() => handleSort('progress')}
-                            style={{ cursor: 'pointer', backgroundColor: '#f8f9fa', padding: '12px', fontWeight: 600 }}
+                            style={{ cursor: 'pointer', backgroundColor: '#F4F2EC', padding: '12px', fontWeight: 600 }}
                         >
                             {t('scrapper.percent_complete')} {sortBy === 'progress' && (sortOrder === 'asc' ? '↑' : '↓')}
                         </th>
-                        <th style={{ backgroundColor: '#f8f9fa', padding: '12px', fontWeight: 600 }}>
+                        <th style={{ backgroundColor: '#F4F2EC', padding: '12px', fontWeight: 600 }}>
                             {t('scrapper.details')}
                         </th>
-                        <th style={{ backgroundColor: '#f8f9fa', padding: '12px', fontWeight: 600 }}>
+                        <th style={{ backgroundColor: '#F4F2EC', padding: '12px', fontWeight: 600 }}>
                             {t('scrapper.actions')}
                         </th>
                     </tr>
@@ -216,7 +216,7 @@ export const ScrapperTaskList = () => {
 
                         return (
                             <tr key={index}>
-                                <td style={{ padding: '12px', borderBottom: '1px solid #dee2e6' }}>
+                                <td style={{ padding: '12px', borderBottom: '1px solid #D8DBD6' }}>
                                     <Text size="sm">
                                         {(() => {
                                             const date = new Date(request.createdAt || '');
@@ -226,7 +226,7 @@ export const ScrapperTaskList = () => {
                                         })()}
                                     </Text>
                                 </td>
-                                <td style={{ padding: '12px', borderBottom: '1px solid #dee2e6' }}>
+                                <td style={{ padding: '12px', borderBottom: '1px solid #D8DBD6' }}>
                                     <Group spacing="xs">
                                         <span style={{ marginRight: '8px' }}>
                                             {isFinished ? (!itemsWithoutPhone ? `🟢` : `🟠` ) : `🔴`}
@@ -241,7 +241,7 @@ export const ScrapperTaskList = () => {
                                         </Text>
                                     </Group>
                                 </td>
-                                <td style={{ padding: '12px', borderBottom: '1px solid #dee2e6' }}>
+                                <td style={{ padding: '12px', borderBottom: '1px solid #D8DBD6' }}>
                                     {request.processed ? (
                                         <Text size="sm" weight={500}>
                                             {request.processed} / {request.total} ({request.percent}%)
@@ -250,10 +250,10 @@ export const ScrapperTaskList = () => {
                                         <Text size="sm" c="dimmed">-</Text>
                                     )}
                                 </td>
-                                <td style={{ padding: '12px', borderBottom: '1px solid #dee2e6' }}>
+                                <td style={{ padding: '12px', borderBottom: '1px solid #D8DBD6' }}>
                                     <Text size="sm">{isFinished ? 100 : request.percent || 0}%</Text>
                                 </td>
-                                <td style={{ padding: '12px', borderBottom: '1px solid #dee2e6' }}>
+                                <td style={{ padding: '12px', borderBottom: '1px solid #D8DBD6' }}>
                                     {request.itemsCount != null ? (
                                         <Text size="sm">
                                             {request.itemsCount} items
@@ -267,7 +267,7 @@ export const ScrapperTaskList = () => {
                                         <Text size="sm" c="dimmed">-</Text>
                                     )}
                                 </td>
-                                <td style={{ padding: '12px', borderBottom: '1px solid #dee2e6' }}>
+                                <td style={{ padding: '12px', borderBottom: '1px solid #D8DBD6' }}>
                                     <Group spacing="xs">
                                          {!isFinished ? (
                                             <Button 
