@@ -10,6 +10,7 @@ import i18n from '../i18n';
 const Settings: React.FC = () => {
   const { userInfo, setUserInfo } = useAuth();
   const theme = useUIStore((state) => state.theme);
+  const setTheme = useUIStore((state) => state.setTheme);
   const [language, setLanguage] = useState(() => localStorage.getItem('lang') || 'en');
   const [firstName, setFirstName] = useState(userInfo?.firstName || '');
   const [lastName, setLastName] = useState(userInfo?.lastName || '');
@@ -17,6 +18,11 @@ const Settings: React.FC = () => {
   const [preferredCountries, setPreferredCountries] = useState<string[]>(userInfo?.preferredCountries || []);
   const [saving, setSaving] = useState(false);
   const { t } = useTypedTranslation();
+
+  // Theme switcher
+  const handleThemeChange = (value: string) => {
+    if (value === 'light' || value === 'dark') setTheme(value);
+  };
 
   // Language selector
   const handleLanguageChange = (value: string) => {
@@ -59,6 +65,19 @@ const Settings: React.FC = () => {
         {/* Appearance section */}
         <Stack spacing="md">
           <Title order={4}>{t('common.appearance' as TranslationKey)}</Title>
+
+          <Group position="apart" align="center">
+            <Text>{t('common.theme')}</Text>
+            <Select
+              data={[
+                { value: 'light', label: t('common.light' as TranslationKey) },
+                { value: 'dark', label: t('common.dark' as TranslationKey) },
+              ]}
+              value={theme}
+              onChange={handleThemeChange}
+              style={{ width: 140 }}
+            />
+          </Group>
 
           <Group align="center" position="apart">
             <Text>{t('common.language')}</Text>

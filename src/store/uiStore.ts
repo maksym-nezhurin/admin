@@ -11,8 +11,8 @@ type UIState = {
   sidebarOpen: boolean;
   toggleSidebar: () => void;
   closeSidebar: () => void;
-  /** One theme for now: dark. Light comes back only with its own design. */
   theme: 'light' | 'dark';
+  setTheme: (theme: 'light' | 'dark') => void;
 };
 
 export const useAnnouncementsStore = create<AnnouncementsState>((set) => ({
@@ -25,5 +25,10 @@ export const useUIStore = create<UIState>((set) => ({
   sidebarOpen: false,
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
   closeSidebar: () => set({ sidebarOpen: false }),
-  theme: 'dark',
+  // Two themes; dark is the default until the user picks one in Settings.
+  theme: localStorage.getItem('theme') === 'light' ? 'light' : 'dark',
+  setTheme: (theme) => {
+    localStorage.setItem('theme', theme);
+    set({ theme });
+  },
 }));
