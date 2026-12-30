@@ -210,9 +210,11 @@ const AdvancedMenuItemComponent: React.FC<{
   const theme = useMantineTheme();
   
   const isDark = theme.colorScheme === 'dark';
-  const activeColor = isDark ? theme.colors.gold[5] : theme.colors.brand[6];
-  const textColor = isDark ? theme.colors.gray[0] : '#3D4540';
-  const iconColor = isDark ? theme.colors.gray[4] : '#5A635D';
+  // Round 20: active = gold label (dark) / green label with gold-ink icon (light), gold bar + wash.
+  const activeColor = isDark ? theme.colors.gold[3] : theme.colors.brand[9];
+  const activeIconColor = isDark ? theme.colors.gold[3] : theme.colors.gold[8];
+  const textColor = isDark ? '#B9D9C8' : '#3D4540';
+  const iconColor = isDark ? '#8FAE9E' : '#5A635D';
   
   return (
     <Tooltip 
@@ -225,10 +227,10 @@ const AdvancedMenuItemComponent: React.FC<{
         label={
           <Group position="apart" align="center">
             <Group align="center" spacing={8}>
-              {item.icon && <span style={{ color: isActive ? activeColor : iconColor, display: 'flex', alignItems: 'center' }}>{item.icon}</span>}
+              {item.icon && <span style={{ color: isActive ? activeIconColor : iconColor, display: 'flex', alignItems: 'center' }}>{item.icon}</span>}
               <Text 
                 size="sm" 
-                fw={isActive ? 600 : 400}
+                fw={isActive ? 700 : 500}
                 c={isActive ? activeColor : textColor}
                 style={{ lineHeight: '1.4' }}
               >
@@ -258,8 +260,13 @@ const AdvancedMenuItemComponent: React.FC<{
         pl={20}
         disabled={item.disabled}
         style={{
-          borderLeft: isActive ? `3px solid ${activeColor}` : '3px solid transparent',
-          backgroundColor: isActive ? (isDark ? theme.colors.dark[7] : '#F4F2EC') : 'transparent',
+          borderLeft: isActive ? `3px solid ${theme.colors.gold[5]}` : '3px solid transparent',
+          borderRadius: isActive ? '0 10px 10px 0' : 10,
+          backgroundColor: 'transparent',
+          backgroundImage: isActive
+            ? `linear-gradient(90deg, rgba(216,178,76,${isDark ? 0.16 : 0.18}), rgba(216,178,76,0) 85%)`
+            : 'none',
+          boxShadow: isActive ? '-4px 0 12px -4px rgba(216,178,76,.6)' : 'none',
           transition: 'all 0.2s ease',
         }}
       />

@@ -24,8 +24,12 @@ const brandGold = scale('#FCF7E9', '#F8EED2', '#F5E2A8', '#F3D57E', '#E6C565', '
 const info = scale('#EAF2F8', '#D3E4F0', '#A8C9E1', '#7BADD0', '#4F90BE', '#2F76A6', '#1D5F8A', '#184F73', '#133F5C', '#0E2F45');
 /** Warm neutrals for borders and muted text. */
 const warmGray = scale('#FAF8F2', '#F4F2EC', '#ECEDE8', '#D8DBD6', '#B4BAB5', '#8E968F', '#5A635D', '#3D4540', '#2A302C', '#1C211E');
-/** Dark surfaces: Mantine reads dark[7] as the page, dark[6] as cards and inputs, dark[0] as text. */
-const darkGreen = scale('#F4F0E4', '#DCE3DE', '#A9C4B5', '#86A596', '#2F5A45', '#236142', '#143726', '#0F2A1F', '#0B2118', '#081A12');
+/**
+ * Dark "diamond" surfaces (design Round 20, MOTORHAVEN_ADMIN_ROUND20.css):
+ * text #F4F0E4 · txt2 #C9D6CE · muted #8FAE9E · hairline ≈ cream 14% on green · s3 #1B4A33 ·
+ * s2 #143726 (inputs) · s1 #0F2A1F (cards, Paper = dark[7]) · page #0B2118 (dark[8]) · sidebar end #081A12.
+ */
+const darkGreen = scale('#F4F0E4', '#C9D6CE', '#8FAE9E', '#6E8C7C', '#2F4A3D', '#1B4A33', '#143726', '#0F2A1F', '#0B2118', '#081A12');
 
 export function motorhavenTheme(colorScheme: 'light' | 'dark'): MantineThemeOverride {
   const dark = colorScheme === 'dark';
@@ -41,21 +45,43 @@ export function motorhavenTheme(colorScheme: 'light' | 'dark'): MantineThemeOver
     headings: { fontFamily: 'Montserrat, system-ui, sans-serif', fontWeight: 700 },
     globalStyles: (theme) => ({
       body: {
-        backgroundColor: theme.colorScheme === 'dark' ? theme.colors.dark[7] : brand.paper,
+        backgroundColor: theme.colorScheme === 'dark' ? theme.colors.dark[8] : brand.paper,
         color: theme.colorScheme === 'dark' ? brand.cream : brand.ink,
       },
       // Large headings: Montserrat ExtraBold Italic, the lean of the logo.
       h1: { fontWeight: 800, fontStyle: 'italic' },
     }),
+    defaultRadius: 'md',
+    radius: { xs: '6px', sm: '8px', md: '10px', lg: '14px', xl: '16px' },
     components: {
-      // Filled buttons on gold (dark theme) need the green label: white on gold fails contrast.
+      // Buttons (Round 20): bold labels; filled gold (dark) carries the green label, white on gold fails contrast.
       Button: {
         styles: (theme, params: { color?: string }, { variant }) => ({
-          root:
-            theme.colorScheme === 'dark' && variant === 'filled' && (!params.color || params.color === 'gold')
-              ? { color: brand.green }
-              : {},
+          root: {
+            fontWeight: 700,
+            ...(theme.colorScheme === 'dark' && variant === 'filled' && (!params.color || params.color === 'gold')
+              ? {
+                  color: brand.green,
+                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,.45), 0 8px 20px -10px rgba(216,178,76,.7)',
+                }
+              : {}),
+            ...(theme.colorScheme === 'light' && variant === 'filled' && (!params.color || params.color === 'brand')
+              ? {
+                  backgroundImage: 'linear-gradient(180deg, #1B4A33, #0F2A1F)',
+                  boxShadow: 'inset 0 0 0 1px rgba(216,178,76,.55), 0 8px 22px -10px rgba(18,26,22,.22)',
+                }
+              : {}),
+          },
         }),
+      },
+      // Cards and papers: hairline instead of a heavy border (Round 20 `.cd` / `.kpi`).
+      Paper: {
+        styles: (theme) => ({
+          root: theme.colorScheme === 'dark' ? { borderColor: 'rgba(244,240,228,.08)' } : { borderColor: '#E6E3DA' },
+        }),
+      },
+      Badge: {
+        styles: () => ({ root: { fontWeight: 700, textTransform: 'none', letterSpacing: '.01em' } }),
       },
     },
   };
