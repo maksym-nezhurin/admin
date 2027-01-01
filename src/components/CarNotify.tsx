@@ -19,7 +19,7 @@ export const CarNotify: React.FC<CarNotifyProps> = (props) => {
 
     
     return (
-        <ActionIcon color="blue" variant="light" onClick={() => hanldeNotify?.()}>
+        <ActionIcon color="brand" variant="light" onClick={() => hanldeNotify?.()}>
             ❤️
         </ActionIcon>
     )

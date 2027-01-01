@@ -1,4 +1,4 @@
-import { Button, Group, Paper, Switch, Badge, Alert, Text, Table } from "@mantine/core";
+import { Button, Group, Paper, Switch, Badge, Alert, Text, Table, useMantineTheme } from "@mantine/core";
 import { Link } from "react-router-dom";
 import { useTypedTranslation } from '../../i18n';
 import type { TranslationKey } from '../../i18n';
@@ -13,6 +13,11 @@ import { Loader } from "../Loader";
 
 export const ScrapperTaskList = () => {
     const { t } = useTypedTranslation();
+    // Header and row colours follow the theme: fixed light hex made the dark (default) theme unreadable.
+    const theme = useMantineTheme();
+    const isDark = theme.colorScheme === 'dark';
+    const headerBg = isDark ? theme.colors.dark[6] : theme.colors.gray[1];
+    const rowBorder = `1px solid ${isDark ? theme.colors.dark[4] : theme.colors.gray[3]}`;
     const { getXLSUrl } = useApiClient();
     const [sortBy, setSortBy] = useState<'created_at' | 'status' | 'progress' | 'blocked'>('created_at');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -181,29 +186,29 @@ export const ScrapperTaskList = () => {
                     <tr>
                         <th 
                             onClick={() => handleSort('created_at')}
-                            style={{ cursor: 'pointer', backgroundColor: '#f8f9fa', padding: '12px', fontWeight: 600 }}
+                            style={{ cursor: 'pointer', backgroundColor: headerBg, padding: '12px', fontWeight: 600 }}
                         >
                             {t('scrapper.created_at')} {sortBy === 'created_at' && (sortOrder === 'asc' ? '↑' : '↓')}
                         </th>
                         <th 
                             onClick={() => handleSort('status')}
-                            style={{ cursor: 'pointer', backgroundColor: '#f8f9fa', padding: '12px', fontWeight: 600 }}
+                            style={{ cursor: 'pointer', backgroundColor: headerBg, padding: '12px', fontWeight: 600 }}
                         >
                             {t('scrapper.status_duration')} {sortBy === 'status' && (sortOrder === 'asc' ? '↑' : '↓')}
                         </th>
-                        <th style={{ backgroundColor: '#f8f9fa', padding: '12px', fontWeight: 600 }}>
+                        <th style={{ backgroundColor: headerBg, padding: '12px', fontWeight: 600 }}>
                             {t('scrapper.progress')}
                         </th>
                         <th 
                             onClick={() => handleSort('progress')}
-                            style={{ cursor: 'pointer', backgroundColor: '#f8f9fa', padding: '12px', fontWeight: 600 }}
+                            style={{ cursor: 'pointer', backgroundColor: headerBg, padding: '12px', fontWeight: 600 }}
                         >
                             {t('scrapper.percent_complete')} {sortBy === 'progress' && (sortOrder === 'asc' ? '↑' : '↓')}
                         </th>
-                        <th style={{ backgroundColor: '#f8f9fa', padding: '12px', fontWeight: 600 }}>
+                        <th style={{ backgroundColor: headerBg, padding: '12px', fontWeight: 600 }}>
                             {t('scrapper.details')}
                         </th>
-                        <th style={{ backgroundColor: '#f8f9fa', padding: '12px', fontWeight: 600 }}>
+                        <th style={{ backgroundColor: headerBg, padding: '12px', fontWeight: 600 }}>
                             {t('scrapper.actions')}
                         </th>
                     </tr>
@@ -216,7 +221,7 @@ export const ScrapperTaskList = () => {
 
                         return (
                             <tr key={index}>
-                                <td style={{ padding: '12px', borderBottom: '1px solid #dee2e6' }}>
+                                <td style={{ padding: '12px', borderBottom: rowBorder }}>
                                     <Text size="sm">
                                         {(() => {
                                             const date = new Date(request.createdAt || '');
@@ -226,7 +231,7 @@ export const ScrapperTaskList = () => {
                                         })()}
                                     </Text>
                                 </td>
-                                <td style={{ padding: '12px', borderBottom: '1px solid #dee2e6' }}>
+                                <td style={{ padding: '12px', borderBottom: rowBorder }}>
                                     <Group spacing="xs">
                                         <span style={{ marginRight: '8px' }}>
                                             {isFinished ? (!itemsWithoutPhone ? `🟢` : `🟠` ) : `🔴`}
@@ -241,7 +246,7 @@ export const ScrapperTaskList = () => {
                                         </Text>
                                     </Group>
                                 </td>
-                                <td style={{ padding: '12px', borderBottom: '1px solid #dee2e6' }}>
+                                <td style={{ padding: '12px', borderBottom: rowBorder }}>
                                     {request.processed ? (
                                         <Text size="sm" weight={500}>
                                             {request.processed} / {request.total} ({request.percent}%)
@@ -250,10 +255,10 @@ export const ScrapperTaskList = () => {
                                         <Text size="sm" c="dimmed">-</Text>
                                     )}
                                 </td>
-                                <td style={{ padding: '12px', borderBottom: '1px solid #dee2e6' }}>
+                                <td style={{ padding: '12px', borderBottom: rowBorder }}>
                                     <Text size="sm">{isFinished ? 100 : request.percent || 0}%</Text>
                                 </td>
-                                <td style={{ padding: '12px', borderBottom: '1px solid #dee2e6' }}>
+                                <td style={{ padding: '12px', borderBottom: rowBorder }}>
                                     {request.itemsCount != null ? (
                                         <Text size="sm">
                                             {request.itemsCount} items
@@ -267,7 +272,7 @@ export const ScrapperTaskList = () => {
                                         <Text size="sm" c="dimmed">-</Text>
                                     )}
                                 </td>
-                                <td style={{ padding: '12px', borderBottom: '1px solid #dee2e6' }}>
+                                <td style={{ padding: '12px', borderBottom: rowBorder }}>
                                     <Group spacing="xs">
                                          {!isFinished ? (
                                             <Button 

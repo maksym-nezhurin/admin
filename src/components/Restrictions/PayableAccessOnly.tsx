@@ -28,7 +28,7 @@ export const PayableAccessOnly: React.FC = () => {
           <ThemeIcon 
             size={70} 
             radius="20%" 
-            color="blue"
+            color="brand"
             variant="light"
             sx={(theme) => ({
               background: theme.colors.green[5],

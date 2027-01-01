@@ -200,7 +200,7 @@ const UsersPage = () => {
                                     <Can permission="admin.user.role.assign" countryCode={user.countryCode}>
                                         <ActionIcon
                                             variant="light"
-                                            color="blue"
+                                            color="brand"
                                             onClick={() => openRoleModal(user)}
                                             title={t('users.manage_roles')}
                                         >

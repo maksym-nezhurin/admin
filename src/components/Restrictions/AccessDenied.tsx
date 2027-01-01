@@ -33,7 +33,7 @@ export const AccessDenied: React.FC = () => {
           <ThemeIcon 
             size={70} 
             radius="20%" 
-            color="blue"
+            color="brand"
             variant="light"
             sx={(theme) => ({
               background: theme.colors.blue[5],

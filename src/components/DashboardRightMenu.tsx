@@ -16,7 +16,7 @@ const DashboardRightMenu: React.FC<DashboardRightMenuProps> = ({ name, logout })
         <Menu.Target>
           <ActionIcon>
             <Group spacing="xs">
-              <Avatar radius="xl" size="sm" color="blue">
+              <Avatar radius="xl" size="sm" color="brand">
                 {name?.charAt(0).toUpperCase()}
               </Avatar>
             </Group>

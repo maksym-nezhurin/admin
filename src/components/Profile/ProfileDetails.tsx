@@ -32,7 +32,7 @@ export const ProfileDetails = () => {
   return (
     <Paper shadow="md" radius="lg" p="xl" withBorder>
       <Group position="center" mb="lg">
-        <ThemeIcon size={72} radius="xl" color="blue" variant="light">
+        <ThemeIcon size={72} radius="xl" color="brand" variant="light">
           <IconUserCircle size={48} />
         </ThemeIcon>
       </Group>
@@ -76,7 +76,7 @@ export const ProfileDetails = () => {
           <Card shadow="sm" radius="md" withBorder>
             <Stack spacing="xs">
               <Group spacing={8}>
-                <ThemeIcon size="sm" color="teal" variant="light">
+                <ThemeIcon size="sm" color="brand" variant="light">
                   <IconBuilding size={14} />
                 </ThemeIcon>
                 <Text fw={600}>{t('profile.company')}</Text>
@@ -114,7 +114,7 @@ export const ProfileDetails = () => {
             </Text>
             <Group spacing={6}>
               {roles.map((r) => (
-                <Badge key={r.role.id} color="blue" variant="light" size="sm">
+                <Badge key={r.role.id} color="brand" variant="light" size="sm">
                   {r.role.name}
                 </Badge>
               ))}

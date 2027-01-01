@@ -30,7 +30,14 @@ export const CarInfo = (props: ICarInfoProps) => {
                     height={250}
                     slideSize="100%"
                     loop
-                    styles={{ indicator: { background: '#228be6' } }}
+                    // Dots sit on photos: cream with a dark rim reads on any image, the active one is brand gold.
+                    styles={{
+                        indicator: {
+                            background: 'rgba(244,240,228,0.75)',
+                            boxShadow: '0 0 0 1px rgba(15,42,31,0.5)',
+                            '&[data-active]': { background: '#D8B24C' },
+                        },
+                    }}
                     >
                     {media.map(({ url, id, position }) => (
                         <Carousel.Slide key={id}>
@@ -55,7 +62,7 @@ export const CarInfo = (props: ICarInfoProps) => {
                     minWidth: 0,
                     flex: 1
                 }}>{brand} ({model})</Text>
-                <Badge color="blue" variant="light" ml={8}>
+                <Badge color="brand" variant="light" ml={8}>
                     {type}
                 </Badge>
                 <Badge size='xl' color="red" variant="light" ml={8}>

@@ -25,7 +25,8 @@ export const useUIStore = create<UIState>((set) => ({
   sidebarOpen: false,
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
   closeSidebar: () => set({ sidebarOpen: false }),
-  theme: (localStorage.getItem('theme') as 'light' | 'dark') || 'light',
+  // Two themes; dark is the default until the user picks one in Settings.
+  theme: localStorage.getItem('theme') === 'light' ? 'light' : 'dark',
   setTheme: (theme) => {
     localStorage.setItem('theme', theme);
     set({ theme });

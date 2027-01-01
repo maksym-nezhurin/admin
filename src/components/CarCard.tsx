@@ -37,7 +37,7 @@ export function CarCard(props: ICar & { onEdit?: (car: ICar) => void; onDelete?:
 
         <div style={{ position: 'absolute', right: 10, top: 10, display: 'flex', gap: 8, zIndex: 2 }}>
           <Tooltip label="Edit" withArrow>
-            <ActionIcon color="blue" variant="light" onClick={() => onEdit?.(props)}>
+            <ActionIcon color="brand" variant="light" onClick={() => onEdit?.(props)}>
               <IconEdit size={18} />
             </ActionIcon>
           </Tooltip>
