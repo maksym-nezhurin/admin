@@ -31,6 +31,13 @@ const warmGray = scale('#FAF8F2', '#F4F2EC', '#ECEDE8', '#D8DBD6', '#B4BAB5', '#
  */
 const darkGreen = scale('#F4F0E4', '#C9D6CE', '#8FAE9E', '#6E8C7C', '#2F4A3D', '#1B4A33', '#143726', '#0F2A1F', '#0B2118', '#081A12');
 
+/**
+ * Mantine 6 paints every filled component's label `theme.white`. On the dark theme the primary
+ * colour is gold, where white reads at 2:1 — filled primary parts take the green label instead.
+ */
+const filledOnGold = (theme: { colorScheme: string }, color: string | undefined, variant: string | undefined) =>
+  theme.colorScheme === 'dark' && variant === 'filled' && (!color || color === 'gold');
+
 export function motorhavenTheme(colorScheme: 'light' | 'dark'): MantineThemeOverride {
   const dark = colorScheme === 'dark';
   return {
@@ -69,6 +76,9 @@ export function motorhavenTheme(colorScheme: 'light' | 'dark'): MantineThemeOver
               ? {
                   backgroundImage: 'linear-gradient(180deg, #1B4A33, #0F2A1F)',
                   boxShadow: 'inset 0 0 0 1px rgba(216,178,76,.55), 0 8px 22px -10px rgba(18,26,22,.22)',
+                  // The gradient hides Mantine's hover background: lighten the paint instead.
+                  '&:hover': { backgroundImage: 'linear-gradient(180deg, #236142, #143726)' },
+                  '&:disabled, &[data-disabled]': { backgroundImage: 'none', boxShadow: 'none' },
                 }
               : {}),
           },
@@ -81,7 +91,29 @@ export function motorhavenTheme(colorScheme: 'light' | 'dark'): MantineThemeOver
         }),
       },
       Badge: {
-        styles: () => ({ root: { fontWeight: 700, textTransform: 'none', letterSpacing: '.01em' } }),
+        styles: (theme, params: { color?: string }, { variant }) => ({
+          root: {
+            fontWeight: 700,
+            textTransform: 'none',
+            letterSpacing: '.01em',
+            ...(filledOnGold(theme, params.color, variant) ? { color: brand.green } : {}),
+          },
+        }),
+      },
+      ThemeIcon: {
+        styles: (theme, params: { color?: string }, { variant }) => ({
+          root: filledOnGold(theme, params.color, variant ?? 'filled') ? { color: brand.green } : {},
+        }),
+      },
+      ActionIcon: {
+        styles: (theme, params: { color?: string }, { variant }) => ({
+          root: filledOnGold(theme, params.color, variant) ? { color: brand.green } : {},
+        }),
+      },
+      Checkbox: {
+        styles: (theme, params: { color?: string }) => ({
+          icon: theme.colorScheme === 'dark' && (!params.color || params.color === 'gold') ? { color: brand.green } : {},
+        }),
       },
     },
   };
